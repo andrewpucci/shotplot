@@ -1,0 +1,21 @@
+name: Dependabot review caller
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  review:
+    uses: andrewpucci/dependency-update-advisor/.github/workflows/dependabot-review.yml@a258af8deb6d8cb6495f4d9023e3510d5aef98f8
+    with:
+      ci_workflow: .github/workflows/ci.yml
+    secrets:
+      llm_api_key: ${{ secrets.llm_api_key }}
+      review_app_client_id: ${{ secrets.review_app_client_id }}
+      review_app_private_key: ${{ secrets.review_app_private_key }}
