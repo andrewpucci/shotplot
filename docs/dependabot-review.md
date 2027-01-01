@@ -4,7 +4,7 @@ This repository calls the shared reviewer in [dependency-update-advisor](https:/
 
 [Issue #116](https://github.com/andrewpucci/shotplot/issues/116) tracks the adoption, and its trial records belong there.
 
-**Status: rehearsal.** The caller is pinned to `a258af8deb6d8cb6495f4d9023e3510d5aef98f8`, the last revision that posts nothing. Its job fails on every Dependabot PR, by design. Once the rehearsal passes, a separate PR moves the pin to a live revision, which posts one comment and a `dependabot-review` commit status.
+The caller is pinned to `8587bb5143ebac1eb946a636ad51293ff18f0cac`, a live revision. It posts one comment and a `dependabot-review` commit status on each Dependabot PR it reviews. Its live trials haven't run yet.
 
 ## How it runs
 
@@ -26,14 +26,14 @@ The caller has read-only token permissions and passes three named secrets. It ne
 
 ### Limits
 
-The reviewer rejects a PR whole if it has too many changes. The default is 160 at the planned live revision, `8587bb5143ebac1eb946a636ad51293ff18f0cac`, and 128 at the rehearsal revision. On 2026-12-31, the live revision's own inventory code counted the changes at the final head of every Dependabot PR opened here so far:
+The reviewer rejects a PR whole if it has too many changes. The default is 160. On 2026-12-31, this revision's own inventory code counted the changes at the final head of every Dependabot PR opened here so far:
 
 | PRs | Changes |
 | --- | --- |
 | 52 opened since February 2026, with `package-lock.json` | Median 3. The largest are #98 (118), #119 (109), #86 (94) and #118 (83). |
 | 40 older ones, with `yarn.lock` | The reviewer can't read `yarn.lock`. Comparing those files directly puts the largest, #63, at about 38 packages. |
 
-None is over either default, so the config has no `limits` section and the caller sets no job timeout.
+None is over the default, so the config has no `limits` section and the caller sets no job timeout.
 
 A PR under the limit can still run out of GitHub requests while the reviewer looks up release notes. If a live review ends incomplete for that reason, raise `limits.githubRequests.upstream`. If larger PRs appear, raise `limits.coverage.packetChanges`. The [budget guide](https://github.com/andrewpucci/dependency-update-advisor/blob/main/docs/budget-guide.md) explains both. The contract test holds the config to its approved values, so change them together.
 
@@ -46,6 +46,16 @@ A PR under the limit can still run out of GitHub requests while the reviewer loo
 - **Lockfile:** every package entry on `main` and on the open Dependabot PRs has a download URL and a hash. Missing ones left another adopter's rehearsal incomplete.
 - **Credentials:** workflows used only `ARGOS_TOKEN` before the adoption. The reviewer adds the Actions secrets `llm_api_key`, `review_app_client_id` and `review_app_private_key`.
 - **App:** `dependency-update-advisor`, shared with the other adopters. A leaked key reaches every repository the App is installed on.
+
+## Trials
+
+| Trial | Review run | Result |
+| --- | --- | --- |
+| Rehearsal, #134 | `53102463186` | `incomplete-evidence`; nothing published |
+
+The rehearsal ran on 2027-01-01 with the caller pinned to `a258af8deb6d8cb6495f4d9023e3510d5aef98f8`, the last revision that posts nothing. Its job always fails, by design. It showed that the caller, the secrets and the App token work. The log doesn't say what evidence was missing. The lockfile isn't the cause: that revision's inventory code read all 16 of #134's changes completely. The live revision has later fixes for release-note lookups, and the first live review tests whether they're enough.
+
+To change the pin, use a full commit SHA from the shared repository's `main` that has passed its own checks, update this page, then rerun `CI` on a Dependabot PR's current head. `dependabot-review` must be `success`, and the App's one comment must name that head.
 
 ## Rollback
 
