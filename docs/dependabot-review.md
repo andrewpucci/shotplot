@@ -4,7 +4,7 @@ This repository calls the shared reviewer in [dependency-update-advisor](https:/
 
 [Issue #116](https://github.com/andrewpucci/shotplot/issues/116) tracks the adoption, and its trial records belong there.
 
-The caller is pinned to `8587bb5143ebac1eb946a636ad51293ff18f0cac`, a live revision. It posts one comment and a `dependabot-review` commit status on each Dependabot PR it reviews. Its live trials haven't run yet.
+The caller is pinned to `1ce7a6ef91771fb5561003fe8e332234942078ed`, a live revision. It posts one comment and a `dependabot-review` commit status on each Dependabot PR it reviews. Its live trials aren't finished: see [Trials](#trials).
 
 ## How it runs
 
@@ -52,8 +52,11 @@ A PR under the limit can still run out of GitHub requests while the reviewer loo
 | Trial | Review run | Result |
 | --- | --- | --- |
 | Rehearsal, #134 | `53102463186` | `incomplete-evidence`; nothing published |
+| First live review, #134 | `53103530845` | `incomplete-evidence`; comment and `failure` status posted |
 
-The rehearsal ran on 2027-01-01 with the caller pinned to `a258af8deb6d8cb6495f4d9023e3510d5aef98f8`, the last revision that posts nothing. Its job always fails, by design. It showed that the caller, the secrets and the App token work. The log doesn't say what evidence was missing. The lockfile isn't the cause: that revision's inventory code read all 16 of #134's changes completely. The live revision has later fixes for release-note lookups, and the first live review tests whether they're enough.
+The rehearsal ran on 2027-01-01 with the caller pinned to `a258af8deb6d8cb6495f4d9023e3510d5aef98f8`, the last revision that posts nothing. Its job always fails, by design. It showed that the caller, the secrets and the App token work. The log doesn't say what evidence was missing.
+
+The first live review ran the same day on `8587bb5143ebac1eb946a636ad51293ff18f0cac`. It assessed 3 of #134's 16 changes. The other 13 are one `eslint` group, and the reviewer refused to send it: a size estimate put the group over its share of a model request, although the real request fits. The rehearsal revision has the same check, so that's the likely cause there too. [dependency-update-advisor#695](https://github.com/andrewpucci/dependency-update-advisor/pull/695) removed the estimate, and the current pin includes that fix. No live review has run on this pin yet.
 
 To change the pin, use a full commit SHA from the shared repository's `main` that has passed its own checks, update this page, then rerun `CI` on a Dependabot PR's current head. `dependabot-review` must be `success`, and the App's one comment must name that head.
 
